@@ -1,7 +1,45 @@
 import { describe, it, expect } from 'vitest';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
 
-describe('cli scaffold', () => {
-  it('is a module', () => {
-    expect(true).toBe(true);
+const here = dirname(fileURLToPath(import.meta.url));
+const cli = join(here, '..', 'dist', 'cli.js');
+const fixture = join(here, '..', '..', '..', 'fixtures', 'sample-repo');
+
+function run(args: string[]) {
+  return spawnSync('node', [cli, ...args], { encoding: 'utf8' });
+}
+
+describe('claimcheck CLI', () => {
+  it('checks fixture and exits 0', () => {
+    const r = run(['check', fixture]);
+    expect(r.status).toBe(0);
+    expect(r.stdout).toContain('verified');
+  });
+  it('--json prints parseable JSON with summary', () => {
+    const r = run(['check', fixture, '--json']);
+    expect(r.status).toBe(0);
+    const j = JSON.parse(r.stdout);
+    expect(j.summary.claims).toBeGreaterThan(0);
+    expect(j.results[0]).toHaveProperty('file');
+  });
+  it('exits 1 when stale claims exist', () => {
+    const { mkdtempSync, writeFileSync, mkdirSync } = require('node:fs');
+    const os = require('node:os');
+    const tmp = mkdtempSync(join(os.tmpdir(), 'claimcheck-'));
+    writeFileSync(join(tmp, 'README.md'), 'See `missing/file.ts` and version 9.9.9.\n');
+    const r = run(['check', tmp]);
+    expect(r.status).toBe(1);
+  });
+  it('applies .claimcheck.toml baseline', () => {
+    const { mkdtempSync, writeFileSync } = require('node:fs');
+    const os = require('node:os');
+    const tmp = mkdtempSync(join(os.tmpdir(), 'claimcheck-'));
+    writeFileSync(join(tmp, 'README.md'), 'See `missing/file.ts`.\n');
+    writeFileSync(join(tmp, '.claimcheck.toml'), '[ignore]\n"path:missing/file.ts" = "known missing"\n');
+    const r = run(['check', tmp]);
+    expect(r.status).toBe(0);
+    expect(r.stdout).toContain('ignored: known missing');
   });
 });
