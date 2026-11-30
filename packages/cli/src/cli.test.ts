@@ -85,3 +85,16 @@ describe('claimcheck CLI error handling', () => {
     expect(r.stderr).toContain('too many arguments');
   });
 });
+
+describe('claimcheck unknown flags', () => {
+  it('exits 2 for unknown flag in watch mode', () => {
+    const r = run(['watch', '.', '--bogus-flag']);
+    expect(r.status).toBe(2);
+    expect(r.stderr).toContain('unknown flag');
+  });
+  it('exits 2 for unknown flag before the command', () => {
+    const r = run(['--bogus-flag', 'check', '.']);
+    expect(r.status).toBe(2);
+    expect(r.stderr).toContain('unknown flag');
+  });
+});
