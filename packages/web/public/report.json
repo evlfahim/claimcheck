@@ -1,0 +1,74 @@
+{
+  "summary": {
+    "files": 2,
+    "claims": 7,
+    "verified": 6,
+    "stale": 0,
+    "unverifiable": 1
+  },
+  "results": [
+    {
+      "file": "README.md",
+      "line": 3,
+      "column": 20,
+      "kind": "path",
+      "text": "src/index.ts",
+      "status": "verified",
+      "detail": "exists"
+    },
+    {
+      "file": "README.md",
+      "line": 3,
+      "column": 39,
+      "kind": "path",
+      "text": "docs/guide.md",
+      "status": "verified",
+      "detail": "exists"
+    },
+    {
+      "file": "README.md",
+      "line": 3,
+      "column": 9,
+      "kind": "version",
+      "text": "1.2.3",
+      "status": "verified",
+      "detail": "matches package.json"
+    },
+    {
+      "file": "README.md",
+      "line": 5,
+      "column": 5,
+      "kind": "command",
+      "text": "npm run build",
+      "status": "verified",
+      "detail": "script \"build\" exists"
+    },
+    {
+      "file": "README.md",
+      "line": 7,
+      "column": 5,
+      "kind": "link",
+      "text": "docs/guide.md",
+      "status": "verified",
+      "detail": "exists"
+    },
+    {
+      "file": "README.md",
+      "line": 9,
+      "column": 5,
+      "kind": "command",
+      "text": "npm run deploy",
+      "status": "unverifiable",
+      "detail": "ignored: deploy script not present in fixture"
+    },
+    {
+      "file": "docs/guide.md",
+      "line": 3,
+      "column": 5,
+      "kind": "path",
+      "text": "src/index.ts",
+      "status": "verified",
+      "detail": "exists (repo-root relative)"
+    }
+  ]
+}
