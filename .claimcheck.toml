@@ -6,3 +6,5 @@
 "version:1.2.3" = "fixture repo claims (checked against fixture root in CI)"
 "command:npm run deploy" = "fixture repo claim (checked against fixture root in CI)"
 "path:src/index.ts" = "fixture repo claim (checked against fixture root in CI)"
+"symbol:dev" = "log file mentions npm script names, not code symbols"
+"symbol:check" = "log file mentions npm script names, not code symbols"
