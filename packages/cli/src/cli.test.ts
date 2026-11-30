@@ -61,3 +61,27 @@ describe('claimcheck watch', () => {
     expect(out).toContain('claim(s)');
   }, 10000);
 });
+
+describe('claimcheck CLI error handling', () => {
+  it('exits 2 with clean message for nonexistent path', () => {
+    const r = run(['check', '/nonexistent-path-xyz']);
+    expect(r.status).toBe(2);
+    expect(r.stderr).toContain('path not found');
+    expect(r.stderr).not.toContain('at ');
+  });
+  it('exits 2 for unknown command', () => {
+    const r = run(['bogus-command-xyz']);
+    expect(r.status).toBe(2);
+    expect(r.stderr).toContain('unknown command or path');
+  });
+  it('exits 2 for unknown flag', () => {
+    const r = run(['check', '.', '--bogus-flag']);
+    expect(r.status).toBe(2);
+    expect(r.stderr).toContain('unknown flag');
+  });
+  it('exits 2 for too many arguments', () => {
+    const r = run(['check', '.', 'extra']);
+    expect(r.status).toBe(2);
+    expect(r.stderr).toContain('too many arguments');
+  });
+});

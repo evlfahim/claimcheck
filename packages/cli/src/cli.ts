@@ -15,6 +15,8 @@ interface CliArgs {
   diff: boolean;
 }
 
+class CliError extends Error {}
+
 function parseArgs(argv: string[]): CliArgs {
   const args: CliArgs = { command: 'check', path: '.', json: false, baseline: true, diff: false };
   const positional: string[] = [];
@@ -25,11 +27,21 @@ function parseArgs(argv: string[]): CliArgs {
     else if (a === '--no-baseline') args.baseline = false;
     else if (a === '--diff') args.diff = true;
     else if (a === '--help' || a === '-h') { console.log(usage()); process.exit(0); }
+    else if (a.startsWith('--') || a.startsWith('-')) throw new CliError(`unknown flag: ${a}`);
     else positional.push(a);
   }
-  if (positional[0] === 'watch') { args.command = 'watch'; args.path = positional[1] ?? '.'; }
-  else if (positional[0] === 'check') { args.command = 'check'; args.path = positional[1] ?? '.'; }
-  else if (positional.length) { args.command = 'check'; args.path = positional[0]; }
+  if (positional[0] === 'watch') {
+    if (positional.length > 2) throw new CliError(`too many arguments: ${positional.slice(2).join(' ')}`);
+    args.command = 'watch'; args.path = positional[1] ?? '.';
+  } else if (positional[0] === 'check') {
+    if (positional.length > 2) throw new CliError(`too many arguments: ${positional.slice(2).join(' ')}`);
+    args.command = 'check'; args.path = positional[1] ?? '.';
+  } else if (positional.length) {
+    if (positional.length > 1) throw new CliError(`too many arguments: ${positional.slice(1).join(' ')}`);
+    const p = positional[0];
+    if (!existsSync(resolve(p))) throw new CliError(`unknown command or path: ${p}`);
+    args.command = 'check'; args.path = p;
+  }
   return args;
 }
 
@@ -157,11 +169,22 @@ function watch(rootDir: string, args: CliArgs) {
 }
 
 function main() {
-  const args = parseArgs(process.argv.slice(2));
-  const rootDir = resolve(args.path);
-  if (args.command === 'watch') { watch(rootDir, args); return; }
-  const { summary } = runCheck(rootDir, args);
-  process.exit(summary.stale > 0 ? 1 : 0);
+  try {
+    const args = parseArgs(process.argv.slice(2));
+    const rootDir = resolve(args.path);
+    if (!existsSync(rootDir)) throw new CliError(`path not found: ${args.path}`);
+    if (args.command === 'watch') { watch(rootDir, args); return; }
+    const { summary } = runCheck(rootDir, args);
+    process.exit(summary.stale > 0 ? 1 : 0);
+  } catch (e: any) {
+    if (e instanceof CliError) {
+      console.error(`error: ${e.message}`);
+      console.error('Run `claimcheck --help` for usage.');
+      process.exit(2);
+    }
+    console.error(`error: ${e?.message ?? e}`);
+    process.exit(2);
+  }
 }
 
 main();

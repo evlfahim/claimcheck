@@ -41,7 +41,7 @@ VS Code extension wrapping the same core engine: the core (claim extraction + ve
 - [x] 12. Build VS Code extension: activate, run core on active doc, show inline diagnostics and a sidebar report panel
 - [x] 13. Add CI workflow (GitHub Actions) running claimcheck on the repo's own README and the fixture
 - [x] 14. Final pass: end-to-end run of CLI + web + extension on fixture, verify exit codes, tag v0.1.0
-- [ ] 15. Add friendly error handling for nonexistent paths and unknown commands/flags in the CLI (clean message + non-zero exit, no raw stack trace)
+- [x] 15. Add friendly error handling for nonexistent paths and unknown commands/flags in the CLI (clean message + non-zero exit, no raw stack trace)
 - [ ] 16. Add a typecheck script to packages/web so CI covers it
 - [ ] 17. Document the web dev server port/behavior in the README quickstart
 - [ ] 18. Error out on unknown CLI flags instead of silently ignoring them
