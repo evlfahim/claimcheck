@@ -1,17 +1,85 @@
 # ClaimCheck
 
-Local-first docs claim checker. See SENTRY-PLAN.md for the roadmap.
+Local-first docs claim checker. ClaimCheck parses README/docs for factual claims — shell commands, file/dir paths, code symbols, version numbers, badge URLs and links — and verifies them against the actual codebase, flagging stale claims before they ship. Fully offline, zero API keys, no Docker.
+
+Better than docs linters: markdownlint/vale check style, not correctness. ClaimCheck checks whether the claims inside your docs are true of the implementation.
+
+## Quickstart
+
+```bash
+npm install
+npm run build
+
+# Check a repo (exit 0 = all verified, 1 = stale claims)
+node packages/cli/dist/cli.js check fixtures/sample-repo
+
+# Machine-readable report for CI
+node packages/cli/dist/cli.js check fixtures/sample-repo --json
+```
+
+Or install the CLI from the workspace: `npm link` in `packages/cli`, then `claimcheck check <path>`.
+
+## CLI
+
+```
+claimcheck check <path> [--json] [--baseline|--no-baseline] [--diff]
+claimcheck watch <path> [--baseline|--no-baseline] [--diff]
+```
+
+- `check` prints a per-claim table (✓ verified / ✗ stale / ? unverifiable) with `file:line:col` citations, and exits 0 when nothing is stale, 1 otherwise.
+- `--json` prints a machine-readable report (summary + per-claim results) for CI.
+- `--baseline` (default) applies `.claimcheck.toml` in the target repo to suppress known-unverifiable claims with reasons. `--no-baseline` ignores it.
+- `--diff` only checks docs changed in `git diff` vs HEAD (plus untracked `.md` files); falls back to all docs outside a git repo.
+- `watch` re-runs the check on every `.md` save (debounced) and prints a fresh report. Ctrl-C exits cleanly.
+
+### Baseline file (`.claimcheck.toml`)
+
+```toml
+[ignore]
+"command:npm run deploy" = "not runnable in CI"
+"path:docs/legacy.md" = "kept for historical reference"
+```
+
+Keys are `kind:text` (or bare text), support `*`/`?` globs, and carry a reason comment. Ignored claims are reported as unverifiable with the reason, and do not fail CI.
+
+## Web UI
+
+```bash
+npm run dev --workspace packages/web
+```
+
+The Vite/React dashboard loads a report JSON (default `/report.json`, or pick any `claimcheck --json` output via the file picker) and renders summary stat cards, status filter pills, a per-file dropdown, and a per-doc table with severity badges and `file:line:col` links. Build with `npm run build --workspace packages/web`.
+
+## CI
+
+```yaml
+- run: npx @claimcheck/cli check . --json
+```
+
+Exit code 0 = all claims verified (or baseline-ignored), 1 = stale claims. The JSON report is suitable for posting as a PR comment or gating a merge.
+
+## VS Code extension
+
+`packages/vscode-ext` wraps the same `@claimcheck/core` engine: inline squiggles on stale claims in README/docs, hover with evidence, and a sidebar report panel. It has no UI imports in core, so the extension and web UI share one engine.
 
 ## Layout
-- packages/core — claim extraction + verification engine
-- packages/cli — `claimcheck` CLI
-- packages/web — local web UI (Vite/React)
-- packages/vscode-ext — VS Code extension
-- fixtures/sample-repo — sample fixture repo
+
+- `packages/core` — claim extraction + verification engine (`@claimcheck/core`, no UI deps)
+- `packages/cli` — `claimcheck` CLI (`@claimcheck/cli`)
+- `packages/web` — local web UI (Vite/React)
+- `packages/vscode-ext` — VS Code extension
+- `fixtures/sample-repo` — sample fixture repo used by tests
 
 ## Develop
+
 ```
 npm install
 npm run build
 npm test
 ```
+
+## Plugin integration notes
+
+- The core package (`@claimcheck/core`) is UI-free: import `parseMarkdown`, `verifyClaims`, `loadBaseline`, `applyBaseline` and feed it file paths. The CLI, web UI and VS Code extension are all thin shells over it.
+- To add a new verifier, extend the claim kinds in `packages/core/src/types.ts`, add extraction in `parser.ts`, and a check in `verifier.ts`.
+- To add a new UI surface, consume the JSON report shape (`{ summary, results }`) rather than re-implementing verification.
