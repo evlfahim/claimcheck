@@ -3,6 +3,7 @@ import { join, dirname, resolve, isAbsolute } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import type { Claim, ClaimCheckResult } from './types.js';
 import { getSymbols } from './symbols.js';
+import { verifyVersion } from './versions.js';
 
 export interface VerifyOptions {
   rootDir: string;
@@ -87,6 +88,10 @@ export function verifyClaim(claim: Claim, rootDir: string): ClaimCheckResult {
     case 'command': return verifyCommand(claim, rootDir);
     case 'link': return verifyLink(claim, rootDir);
     case 'symbol': return verifySymbol(claim, rootDir);
+    case 'version': {
+      const r = verifyVersion(claim.text, rootDir);
+      return { claim, status: r.status, detail: r.detail };
+    }
     case 'badge':
       return { claim, status: 'unverifiable', detail: 'external badge (offline)' };
     default:
