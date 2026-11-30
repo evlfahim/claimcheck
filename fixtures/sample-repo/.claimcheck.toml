@@ -1,0 +1,3 @@
+# Known-unverifiable claims in this fixture
+[ignore]
+"command:npm run deploy" = "deploy script not present in fixture"

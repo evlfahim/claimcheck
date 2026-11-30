@@ -17,7 +17,7 @@ export function parseBaseline(src: string): BaselineEntry[] {
     const section = line.match(/^\[(.+)\]$/);
     if (section) { inIgnore = section[1].trim() === 'ignore'; continue; }
     if (!inIgnore) continue;
-    const m = line.match(/^(?:"([^"]+)"|'([^']+)'|([\w.:/-]+))\s*=\s*(?:"((?:[^"\\]|\\.)*)"|'([^']*)'|([^#]+))$/);
+    const m = line.match(/^(?:"((?:[^"\\]|\\.)*)"|'([^']*)'|([\w.:/*-]+))\s*=\s*(?:"((?:[^"\\]|\\.)*)"|'([^']*)'|([^#]+))$/);
     if (m) {
       const key = m[1] ?? m[2] ?? m[3];
       const reason = (m[4] ?? m[5] ?? m[6] ?? '').trim();
@@ -37,10 +37,22 @@ export function baselineKey(claim: Claim): string {
   return `${claim.kind}:${claim.text}`;
 }
 
+function globToRegex(glob: string): RegExp {
+  const esc = glob.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.');
+  return new RegExp(`^${esc}$`);
+}
+
+function matches(pattern: string, value: string): boolean {
+  if (pattern === value) return true;
+  if (pattern.includes('*') || pattern.includes('?')) return globToRegex(pattern).test(value);
+  return false;
+}
+
 /** Returns the reason if the claim is ignored, else null. */
 export function baselineReason(claim: Claim, entries: BaselineEntry[]): string | null {
+  const key = baselineKey(claim);
   for (const e of entries) {
-    if (e.key === claim.text || e.key === baselineKey(claim)) return e.reason;
+    if (matches(e.key, key) || matches(e.key, claim.text)) return e.reason;
   }
   return null;
 }

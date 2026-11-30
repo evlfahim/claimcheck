@@ -33,7 +33,7 @@ VS Code extension wrapping the same core engine: the core (claim extraction + ve
 - [x] 4. Implement symbol verifier (extract exported functions/classes from TS/JS/Python sources) with tests
 - [x] 5. Implement version verifier (README version strings vs package.json/pyproject) with tests
 - [x] 6. Build CLI: `claimcheck check <path>` printing a table and JSON report, exit code 0/1, plus --baseline and --diff flags
-- [ ] 7. Add .claimcheck.toml baseline/ignore support with reason comments
+- [x] 7. Add .claimcheck.toml baseline/ignore support with reason comments
 - [ ] 8. Build local web UI (Vite + React): load report JSON, render per-doc claim table with severity badges and file:line links
 - [ ] 9. Add watch/diff mode: re-check changed docs on save and in `git diff`
 - [ ] 10. Write README with quickstart (CLI, web UI, CI) and plugin-integration notes
