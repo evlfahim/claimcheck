@@ -1,0 +1,1 @@
+- 2026-11-30 18:39 Step 1 done: Scaffolded npm workspace with packages/core (@claimcheck/core), packages/cli (@claimcheck/cli), packages/web (Vite+React), packages/vscode-ext, plus fixtures/sample-repo. TypeScript base config, vitest, placeholder tests all pass; build succeeds (core, cli, vscode-ext, web). README added.
