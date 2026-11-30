@@ -50,8 +50,7 @@ function setDiagnostics(doc: vscode.TextDocument, results: ClaimCheckResult[], c
     const sev = statusSeverity(r.status);
     if (sev === 'none') continue;
     const line = Math.max(0, r.claim.line - 1);
-    const lineCount = doc.lineCount;
-    if (line >= lineCount) continue;
+    if (line >= doc.lineCount) continue;
     const lineText = doc.lineAt(line).text;
     const col = Math.min(Math.max(0, r.claim.column - 1), lineText.length);
     const range = new vscode.Range(line, col, line, Math.min(col + Math.max(1, r.claim.text.length), lineText.length));
@@ -62,6 +61,28 @@ function setDiagnostics(doc: vscode.TextDocument, results: ClaimCheckResult[], c
     diagnostics.push(d);
   }
   collection.set(doc.uri, diagnostics);
+}
+
+class ClaimHoverProvider implements vscode.HoverProvider {
+  provideHover(document: vscode.TextDocument, position: vscode.Position): vscode.Hover | undefined {
+    const root = workspaceRoot();
+    if (!root) return undefined;
+    const rel = document.uri.fsPath.startsWith(root) ? document.uri.fsPath.slice(root.length + 1) : document.uri.fsPath;
+    const results = checkDocument(document);
+    const line = position.line + 1;
+    const col = position.character + 1;
+    const match = results.find(r => r.claim.line === line && col >= r.claim.column && col <= r.claim.column + r.claim.text.length);
+    if (!match) return undefined;
+    const md = new vscode.MarkdownString();
+    md.isTrusted = false;
+    md.supportThemeIcons = true;
+    const icon = match.status === 'verified' ? '$(check)' : match.status === 'stale' ? '$(error)' : '$(question)';
+    md.appendMarkdown(`${icon} **${match.claim.kind}**: \`${match.claim.text}\`\n\n`);
+    md.appendMarkdown(`Status: **${match.status}**`);
+    if (match.detail) md.appendMarkdown(`\n\n${match.detail}`);
+    md.appendMarkdown(`\n\n*${match.claim.file ?? rel}:${match.claim.line}:${match.claim.column}*`);
+    return new vscode.Hover(md);
+  }
 }
 
 class ReportProvider implements vscode.WebviewViewProvider {
@@ -110,7 +131,7 @@ class ReportProvider implements vscode.WebviewViewProvider {
 let collection: vscode.DiagnosticCollection | undefined;
 let reportProvider: ReportProvider | undefined;
 
-function refreshReport(): void {
+async function refreshReport(): Promise<void> {
   const root = workspaceRoot();
   if (!root || !reportProvider) return;
   const doc = vscode.window.activeTextEditor?.document;
@@ -126,7 +147,7 @@ function checkActiveEditor(): void {
   const doc = editor.document;
   const results = checkDocument(doc);
   if (collection) setDiagnostics(doc, results, collection);
-  refreshReport();
+  void refreshReport();
 }
 
 export function activate(context: vscode.ExtensionContext): void {
@@ -139,14 +160,15 @@ export function activate(context: vscode.ExtensionContext): void {
   );
 
   context.subscriptions.push(
+    vscode.languages.registerHoverProvider({ language: 'markdown' }, new ClaimHoverProvider()),
     vscode.commands.registerCommand('claimcheck.check', checkActiveEditor),
-    vscode.commands.registerCommand('claimcheck.refreshReport', refreshReport),
+    vscode.commands.registerCommand('claimcheck.refreshReport', () => void refreshReport()),
     vscode.window.onDidChangeActiveTextEditor(checkActiveEditor),
     vscode.workspace.onDidSaveTextDocument(doc => {
       if (doc.languageId === 'markdown') {
         const results = checkDocument(doc);
         if (collection) setDiagnostics(doc, results, collection);
-        refreshReport();
+        void refreshReport();
       }
     }),
     vscode.workspace.onDidChangeTextDocument(e => {

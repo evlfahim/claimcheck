@@ -15,6 +15,22 @@
     "onLanguage:markdown"
   ],
   "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      { "command": "claimcheck.check", "title": "ClaimCheck: Check Active Document" },
+      { "command": "claimcheck.refreshReport", "title": "ClaimCheck: Refresh Report" }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        { "id": "claimcheck", "title": "ClaimCheck", "icon": "media/claimcheck.svg" }
+      ]
+    },
+    "views": {
+      "claimcheck": [
+        { "type": "webview", "id": "claimcheck.report", "name": "ClaimCheck Report" }
+      ]
+    }
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "vitest run",
