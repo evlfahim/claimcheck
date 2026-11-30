@@ -30,7 +30,7 @@ VS Code extension wrapping the same core engine: the core (claim extraction + ve
 - [x] 1. Scaffold npm workspace (packages/core, packages/cli, packages/web, packages/vscode-ext) with TypeScript, vitest, and a sample fixture repo
 - [x] 2. Implement claim parser: extract commands, paths, symbols, versions, and links from markdown with source line numbers
 - [x] 3. Implement path/command/link verifiers and unit tests against the fixture repo
-- [ ] 4. Implement symbol verifier (extract exported functions/classes from TS/JS/Python sources) with tests
+- [x] 4. Implement symbol verifier (extract exported functions/classes from TS/JS/Python sources) with tests
 - [ ] 5. Implement version verifier (README version strings vs package.json/pyproject) with tests
 - [ ] 6. Build CLI: `claimcheck check <path>` printing a table and JSON report, exit code 0/1, plus --baseline and --diff flags
 - [ ] 7. Add .claimcheck.toml baseline/ignore support with reason comments

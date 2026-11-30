@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname, resolve, isAbsolute } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import type { Claim, ClaimCheckResult } from './types.js';
+import { getSymbols } from './symbols.js';
 
 export interface VerifyOptions {
   rootDir: string;
@@ -71,11 +72,21 @@ function verifyLink(claim: Claim, rootDir: string): ClaimCheckResult {
   return { claim, status: 'stale', detail: `not found: ${target}` };
 }
 
+function verifySymbol(claim: Claim, rootDir: string): ClaimCheckResult {
+  const symbols = getSymbols(rootDir);
+  const files = symbols.get(claim.text);
+  if (files && files.length) {
+    return { claim, status: 'verified', detail: `found in ${files[0]}` };
+  }
+  return { claim, status: 'stale', detail: `symbol "${claim.text}" not found in source` };
+}
+
 export function verifyClaim(claim: Claim, rootDir: string): ClaimCheckResult {
   switch (claim.kind) {
     case 'path': return verifyPath(claim, rootDir);
     case 'command': return verifyCommand(claim, rootDir);
     case 'link': return verifyLink(claim, rootDir);
+    case 'symbol': return verifySymbol(claim, rootDir);
     case 'badge':
       return { claim, status: 'unverifiable', detail: 'external badge (offline)' };
     default:
