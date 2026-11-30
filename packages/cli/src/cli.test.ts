@@ -43,3 +43,21 @@ describe('claimcheck CLI', () => {
     expect(r.stdout).toContain('ignored: known missing');
   });
 });
+
+describe('claimcheck watch', () => {
+  it('prints initial report and exits on SIGINT', async () => {
+    const { mkdtempSync, writeFileSync } = require('node:fs');
+    const os = require('node:os');
+    const tmp = mkdtempSync(join(os.tmpdir(), 'claimcheck-watch-'));
+    writeFileSync(join(tmp, 'README.md'), 'See `src/a.ts`.\n');
+    const { spawn } = require('node:child_process');
+    const child = spawn('node', [cli, 'watch', tmp], { encoding: 'utf8' });
+    let out = '';
+    child.stdout.on('data', (d: string) => { out += d; });
+    await new Promise(r => setTimeout(r, 1500));
+    child.kill('SIGINT');
+    await new Promise(r => child.on('exit', r));
+    expect(out).toContain('Watching');
+    expect(out).toContain('claim(s)');
+  }, 10000);
+});

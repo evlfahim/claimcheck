@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, existsSync, watch as fsWatch } from 'node:fs';
 import { join, resolve, relative, dirname } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import {
@@ -27,9 +27,9 @@ function parseArgs(argv: string[]): CliArgs {
     else if (a === '--help' || a === '-h') { console.log(usage()); process.exit(0); }
     else positional.push(a);
   }
-  if (positional[0] && positional[0] !== 'check') { args.command = 'check'; positional.unshift('check'); }
-  if (positional[0] === 'check') { args.command = 'check'; args.path = positional[1] ?? '.'; }
-  else if (positional.length) { args.path = positional[0]; }
+  if (positional[0] === 'watch') { args.command = 'watch'; args.path = positional[1] ?? '.'; }
+  else if (positional[0] === 'check') { args.command = 'check'; args.path = positional[1] ?? '.'; }
+  else if (positional.length) { args.command = 'check'; args.path = positional[0]; }
   return args;
 }
 
@@ -38,6 +38,7 @@ function usage(): string {
 
 Usage:
   claimcheck check <path> [--json] [--baseline|--no-baseline] [--diff]
+  claimcheck watch <path> [--baseline|--no-baseline] [--diff]
 
 Options:
   --json      Print machine-readable JSON report
@@ -89,9 +90,7 @@ function changedDocs(rootDir: string): string[] | null {
   return [...names].sort().map(n => resolve(toplevel, n)).filter(p => p === rootAbs || p.startsWith(rootAbs + '/'));
 }
 
-function main() {
-  const args = parseArgs(process.argv.slice(2));
-  const rootDir = resolve(args.path);
+function runCheck(rootDir: string, args: CliArgs): { summary: any; results: ClaimCheckResult[] } {
   let files = findMarkdown(rootDir);
   if (args.diff) {
     const changed = changedDocs(rootDir);
@@ -132,7 +131,36 @@ function main() {
     console.log('');
     console.log(`${summary.files} file(s), ${summary.claims} claim(s): ${summary.verified} verified, ${summary.stale} stale, ${summary.unverifiable} unverifiable`);
   }
+  return { summary, results: allResults };
+}
 
+function watch(rootDir: string, args: CliArgs) {
+  console.log(`Watching ${rootDir} for .md changes (Ctrl-C to stop)...`);
+  let timer: NodeJS.Timeout | null = null;
+  let pending = false;
+  const run = () => {
+    try {
+      console.log(`\n--- ${new Date().toLocaleTimeString()} ---`);
+      runCheck(rootDir, args);
+    } catch (e: any) {
+      console.error(`error: ${e.message}`);
+    }
+  };
+  run();
+  const watcher = fsWatch(rootDir, { recursive: true }, (_event, filename) => {
+    if (!filename || !filename.endsWith('.md')) return;
+    if (filename.includes('node_modules') || filename.includes('.git')) return;
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(run, 150);
+  });
+  process.on('SIGINT', () => { watcher.close(); process.exit(0); });
+}
+
+function main() {
+  const args = parseArgs(process.argv.slice(2));
+  const rootDir = resolve(args.path);
+  if (args.command === 'watch') { watch(rootDir, args); return; }
+  const { summary } = runCheck(rootDir, args);
   process.exit(summary.stale > 0 ? 1 : 0);
 }
 

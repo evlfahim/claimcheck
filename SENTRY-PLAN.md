@@ -35,7 +35,7 @@ VS Code extension wrapping the same core engine: the core (claim extraction + ve
 - [x] 6. Build CLI: `claimcheck check <path>` printing a table and JSON report, exit code 0/1, plus --baseline and --diff flags
 - [x] 7. Add .claimcheck.toml baseline/ignore support with reason comments
 - [x] 8. Build local web UI (Vite + React): load report JSON, render per-doc claim table with severity badges and file:line links
-- [ ] 9. Add watch/diff mode: re-check changed docs on save and in `git diff`
+- [x] 9. Add watch/diff mode: re-check changed docs on save and in `git diff`
 - [ ] 10. Write README with quickstart (CLI, web UI, CI) and plugin-integration notes
 - [ ] 11. Package core as @claimcheck/core with clean exports and no UI dependencies
 - [ ] 12. Build VS Code extension: activate, run core on active doc, show inline diagnostics and a sidebar report panel
