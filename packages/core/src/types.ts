@@ -13,3 +13,8 @@ export interface ClaimCheckResult {
   status: 'verified' | 'stale' | 'unverifiable';
   detail?: string;
 }
+
+export type ClaimKind = Claim['kind'];
+export type ClaimStatus = ClaimCheckResult['status'];
+export type ClaimResult = ClaimCheckResult;
+export type Baseline = import('./baseline.js').BaselineEntry;

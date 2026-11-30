@@ -1,0 +1,8 @@
+# Known-unverifiable claims in this repo
+[ignore]
+"command:npm install" = "npm builtin"
+"command:npm link" = "npm builtin"
+"command:npm test" = "npm builtin"
+"version:1.2.3" = "fixture repo claims (checked against fixture root in CI)"
+"command:npm run deploy" = "fixture repo claim (checked against fixture root in CI)"
+"path:src/index.ts" = "fixture repo claim (checked against fixture root in CI)"

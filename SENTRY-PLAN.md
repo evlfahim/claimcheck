@@ -39,5 +39,5 @@ VS Code extension wrapping the same core engine: the core (claim extraction + ve
 - [x] 10. Write README with quickstart (CLI, web UI, CI) and plugin-integration notes
 - [x] 11. Package core as @claimcheck/core with clean exports and no UI dependencies
 - [x] 12. Build VS Code extension: activate, run core on active doc, show inline diagnostics and a sidebar report panel
-- [ ] 13. Add CI workflow (GitHub Actions) running claimcheck on the repo's own README and the fixture
+- [x] 13. Add CI workflow (GitHub Actions) running claimcheck on the repo's own README and the fixture
 - [ ] 14. Final pass: end-to-end run of CLI + web + extension on fixture, verify exit codes, tag v0.1.0
