@@ -1,0 +1,32 @@
+{
+  "name": "claimcheck-vscode",
+  "version": "0.1.0",
+  "private": true,
+  "displayName": "ClaimCheck",
+  "description": "Inline squiggles on stale doc claims",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Linters",
+    "Other"
+  ],
+  "activationEvents": [
+    "onLanguage:markdown"
+  ],
+  "main": "./dist/extension.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@claimcheck/core": "0.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}

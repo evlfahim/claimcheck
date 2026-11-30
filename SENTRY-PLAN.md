@@ -27,7 +27,7 @@ TypeScript/Node (CLI + local web UI via Vite/React or plain HTML, zero paid serv
 VS Code extension wrapping the same core engine: the core (claim extraction + verification) lives in a separate package (@claimcheck/core) with no UI imports, so the extension imports it directly; the web UI is a thin shell over the same core.
 
 ## Steps
-- [ ] 1. Scaffold npm workspace (packages/core, packages/cli, packages/web, packages/vscode-ext) with TypeScript, vitest, and a sample fixture repo
+- [x] 1. Scaffold npm workspace (packages/core, packages/cli, packages/web, packages/vscode-ext) with TypeScript, vitest, and a sample fixture repo
 - [ ] 2. Implement claim parser: extract commands, paths, symbols, versions, and links from markdown with source line numbers
 - [ ] 3. Implement path/command/link verifiers and unit tests against the fixture repo
 - [ ] 4. Implement symbol verifier (extract exported functions/classes from TS/JS/Python sources) with tests
