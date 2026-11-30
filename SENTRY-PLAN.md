@@ -44,4 +44,4 @@ VS Code extension wrapping the same core engine: the core (claim extraction + ve
 - [x] 15. Add friendly error handling for nonexistent paths and unknown commands/flags in the CLI (clean message + non-zero exit, no raw stack trace)
 - [x] 16. Add a typecheck script to packages/web so CI covers it
 - [x] 17. Document the web dev server port/behavior in the README quickstart
-- [ ] 18. Error out on unknown CLI flags instead of silently ignoring them
+- [x] 18. Error out on unknown CLI flags instead of silently ignoring them
