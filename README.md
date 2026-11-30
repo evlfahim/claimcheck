@@ -48,6 +48,8 @@ Keys are `kind:text` (or bare text), support `*`/`?` globs, and carry a reason c
 npm run dev --workspace packages/web
 ```
 
+The dev server runs on **port 5173** by default (Vite default, configured in `packages/web/vite.config.ts`). If 5173 is already in use, Vite does **not** fail — it silently moves to the next free port (5174, 5175, ...) and prints the actual URL in the terminal; always open the URL Vite prints. To force a specific port, run `npm run dev --workspace packages/web -- --port 5200` (or `--port <n>`). Note that `packages/web/public/report.json` is served by the dev server, so a stale report from a different process on another port will not be picked up — use the file picker or regenerate `packages/web/public/report.json` with `claimcheck check <path> --json > packages/web/public/report.json`.
+
 The Vite/React dashboard loads a report JSON (default `packages/web/public/report.json`, or pick any `claimcheck --json` output via the file picker) and renders summary stat cards, status filter pills, a per-file dropdown, and a per-doc table with severity badges and `file:line:col` links. Build with `npm run build --workspace packages/web`.
 
 ## CI
